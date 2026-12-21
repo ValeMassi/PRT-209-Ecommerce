@@ -157,3 +157,38 @@ Class: `EcommerceApiApplicationTests`
 The test uses `@SpringBootTest` and verifies that the Spring Boot application context loads successfully.
 
 This provides an additional integration-level
+## 12. Frontend Tests
+
+The Angular frontend uses the configured Angular unit test builder and Vitest.
+
+The application test suite currently contains 2 tests in:
+
+`frontend/src/app/app.spec.ts`
+
+To execute the frontend tests on Windows PowerShell:
+
+```powershell
+cd frontend
+npm.cmd test -- --watch=false
+```
+
+The locally verified execution completed with 2 tests passed and 0 failures.
+
+## 13. Continuous Integration
+
+GitHub Actions automatically executes the CI workflow defined in:
+
+`.github/workflows/ci.yml`
+
+The workflow contains two independent jobs:
+
+| Job | Validation |
+|---|---|
+| Backend - Java 21 | Executes the four backend service unit test classes using Maven |
+| Frontend - Angular | Installs dependencies, executes frontend tests and builds the Angular application |
+
+The backend CI job executes the 58 unit tests distributed across CustomerServiceTest, InventoryServiceTest, OrderServiceTest and ProductServiceTest.
+
+The Spring Boot application context test is documented separately because it requires the database environment.
+
+The CI workflow was successfully executed on GitHub Actions with both jobs passing.

@@ -415,3 +415,46 @@ https://github.com/ValeMassi/PRT-209-Ecommerce
 - El backend y frontend se ejecutan de manera independiente.
 - La API utiliza JWT para la autenticación y autorización.
 - Las pruebas automatizadas permiten validar los principales servicios y reglas de negocio.
+
+## 17. Docker
+
+The project includes Dockerfiles for the backend and frontend, together with a Docker Compose configuration.
+
+To start the application using Docker, configure `DB_PASSWORD` and `JWT_SECRET` environment variables and execute from the repository root:
+
+```powershell
+docker compose up --build -d
+```
+
+The frontend is available at `http://localhost:4200`.
+
+The backend communicates with SQL Server through the Docker network and the host connection `host.docker.internal`.
+
+To stop the containers:
+
+```powershell
+docker compose down
+```
+
+## 18. Continuous Integration
+
+GitHub Actions is configured in `.github/workflows/ci.yml`.
+
+The pipeline validates:
+
+- Backend unit tests using Java 21 and Maven.
+- Frontend unit tests using Angular and Vitest.
+- Frontend production build.
+
+Both CI jobs have successfully completed.
+
+See `docs/TESTING.md` for additional testing information.
+
+## 19. Additional Documentation
+
+Detailed technical documentation is available in the `docs` directory:
+
+- `docs/API.md`: API documentation.
+- `docs/ARCHITECTURE.md`: Application architecture.
+- `docs/INSTALLATION.md`: Installation and execution instructions, including Docker.
+- `docs/TESTING.md`: Automated testing and CI documentation.

@@ -146,13 +146,13 @@ Open a separate terminal and navigate to:
 Install dependencies:
 
 ```powershell
-npm install
+npm.cmd install
 ```
 
 Start the Angular application:
 
 ```powershell
-npm start
+npm.cmd start -- --proxy-config proxy.conf.json
 ```
 
 The frontend will be available at:
@@ -166,7 +166,7 @@ To use the complete system, keep both processes running:
 | Component | Command | Address |
 |---|---|---|
 | Backend | `.\mvnw.cmd spring-boot:run` | `http://localhost:8080` |
-| Frontend | `npm start` | `http://localhost:4200` |
+| Frontend | `npm.cmd start -- --proxy-config proxy.conf.json` | `http://localhost:4200` |
 
 Open the frontend address in a web browser.
 
@@ -203,7 +203,7 @@ Navigate to:
 Execute:
 
 ```powershell
-npm run build
+npm.cmd run build
 ```
 
 The generated production files are placed in:
@@ -275,3 +275,46 @@ npm.cmd run build
 ## 13. Conclusion
 
 Following these instructions allows developers and evaluators to configure the database, start the backend and frontend, and execute the automated test suite of the PRT-209 Ecommerce application.
+## 14. Docker Deployment
+
+Docker Desktop must be installed and running.
+
+Configure the required environment variables in PowerShell:
+
+```powershell
+$env:DB_PASSWORD = "YOUR_DATABASE_PASSWORD"
+$env:JWT_SECRET = "YOUR_BASE64_JWT_SECRET"
+```
+
+Make sure SQL Server is running and the database `PRT209_Ecommerce` is available.
+
+From the project root, build and start the containers:
+
+```powershell
+docker compose up --build -d
+```
+
+Check container status:
+
+```powershell
+docker compose ps
+```
+
+Access the application:
+
+- Frontend: http://localhost:4200
+- Backend: available internally through the Docker network.
+
+Stop the containers:
+
+```powershell
+docker compose down
+```
+
+View backend logs:
+
+```powershell
+docker compose logs --tail=100 backend
+```
+
+The backend connects to the SQL Server host through `host.docker.internal`.
