@@ -1,79 +1,161 @@
-# PRT-209 Ecommerce API
 
-Backend REST para la gestión de un sistema de comercio electrónico, desarrollado como parte de la prueba técnica PRT-209.
+# PRT-209 Ecommerce
 
-## Tecnologías
+## 1. Descripción del proyecto
 
+Sistema de comercio electrónico desarrollado como parte de la prueba técnica PRT-209.
+
+La solución permite gestionar productos, clientes, inventario, órdenes de compra, usuarios, auditoría y reportes mediante una arquitectura con backend REST y frontend web.
+
+## 2. Tecnologías utilizadas
+
+### Backend
 - Java 21
 - Spring Boot 4.2.0
 - Spring Security
 - JWT (JSON Web Token)
 - Spring Data JPA
-- SQL Server
+- Hibernate
 - Maven
 
-## Estructura del proyecto
+### Frontend
+- Angular
+- TypeScript
+- HTML5
+- SCSS
+
+### Base de datos
+- Microsoft SQL Server
+
+### Herramientas
+- Visual Studio Code
+- Git y GitHub
+- Bruno
+- SQL Server Management Studio
+
+## 3. Arquitectura y estructura del proyecto
 
 ```text
 PRT-209-Ecommerce/
+│
 ├── backend/
 │   └── ecommerce-api/
 │       ├── src/
-│       │   └── main/
-│       │       ├── java/
-│       │       │   └── com/prt209/ecommerce/
-│       │       │       ├── config/
-│       │       │       ├── controller/
-│       │       │       ├── dto/
-│       │       │       ├── entity/
-│       │       │       ├── exception/
-│       │       │       ├── repository/
-│       │       │       └── service/
-│       │       └── resources/
-│       │           └── application.properties
+│       │   ├── main/
+│       │   │   ├── java/com/prt209/ecommerce/
+│       │   │   │   ├── config/
+│       │   │   │   ├── controller/
+│       │   │   │   ├── dto/
+│       │   │   │   ├── entity/
+│       │   │   │   ├── exception/
+│       │   │   │   ├── repository/
+│       │   │   │   └── service/
+│       │   │   └── resources/
+│       │   └── test/
+│       │       └── java/com/prt209/ecommerce/
+│       │           └── servicestest/
+│       ├── mvnw
+│       ├── mvnw.cmd
 │       └── pom.xml
+│
+├── frontend/
+│   └── ecommerce-frontend/
+│
+├── database/
+│   ├── PRT209_Ecommerce_Installation.sql
+│   ├── PRT209_Ecommerce_CreateLogin.sql
+│   └── README.md
+│
+├── docs/
+├── .github/
+├── .gitignore
 └── README.md
 ```
 
-## Requisitos previos
+## 4. Requisitos previos
 
-- JDK 21 o superior.
-- SQL Server.
-- Visual Studio Code u otro IDE compatible con Java.
+Para ejecutar el proyecto se requiere:
+
+- JDK 21.
+- Node.js y npm.
+- Microsoft SQL Server.
+- SQL Server Management Studio.
+- Visual Studio Code o IDE compatible.
 - Git.
 
-## Configuración de base de datos
+## 5. Instalación de la base de datos
 
-Crear la base de datos:
+Los scripts de instalación se encuentran en la carpeta `database`.
 
-```sql
-CREATE DATABASE PRT209_Ecommerce;
-```
+### Paso 1. Crear la base de datos
 
-Configurar la conexión en `application.properties`:
+Ejecutar en SQL Server Management Studio:
+
+`database/PRT209_Ecommerce_Installation.sql`
+
+Este script crea la estructura de la base de datos, incluyendo tablas, relaciones, restricciones y configuración inicial.
+
+### Paso 2. Crear el usuario de conexión
+
+Ejecutar:
+
+`database/PRT209_Ecommerce_CreateLogin.sql`
+
+Este script configura el login y el usuario `ecommerce_app`, asignando los permisos necesarios para la ejecución de la aplicación.
+
+**Importante:** si el login todavía no existe, se debe establecer una contraseña en la variable `@LoginPassword` antes de ejecutar el script. La contraseña debe ser la misma configurada en la variable de entorno `DB_PASSWORD`.
+
+El script no modifica la contraseña de un login que ya existe.
+
+No se deben publicar contraseñas reales en el repositorio.
+
+Para más detalles, consultar `database/README.md`.
+
+## 6. Configuración del backend
+
+Ubicación:
+
+`backend/ecommerce-api/src/main/resources/application.properties`
+
+Configuración de referencia:
 
 ```properties
+spring.application.name=ecommerce-api
+
 spring.datasource.url=jdbc:sqlserver://localhost:1433;databaseName=PRT209_Ecommerce;encrypt=true;trustServerCertificate=true
 spring.datasource.username=ecommerce_app
 spring.datasource.password=${DB_PASSWORD}
+spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
+
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.database-platform=org.hibernate.dialect.SQLServerDialect
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+app.jwt.secret=${JWT_SECRET}
+app.jwt.expiration-minutes=60
 ```
 
-La base de datos debe tener previamente creadas las tablas requeridas por la aplicación: `products`, `customers`, `users`, `orders`, `order_items`, `inventory_movements`, `discount_settings` y `audit_logs`.
+La aplicación utiliza `DB_PASSWORD` y `JWT_SECRET` como variables de entorno para proteger las credenciales y la clave de firma de los tokens.
 
-## Variables de entorno
+Configurar ambas variables antes de iniciar el backend.
 
-La aplicación utiliza variables de entorno para proteger información sensible.
+Ejemplo en PowerShell para la sesión actual:
 
-| Variable | Descripción |
-|---|---|
-| `DB_PASSWORD` | Contraseña del usuario de SQL Server. |
-| `JWT_SECRET` | Clave secreta utilizada para firmar los tokens JWT. |
+```powershell
+$env:DB_PASSWORD = "YOUR_DATABASE_PASSWORD"
+$env:JWT_SECRET = "YOUR_BASE64_JWT_SECRET"
+```
 
-No se deben almacenar los valores reales de estas variables en el repositorio.
+Utilizar valores seguros y no guardar las credenciales reales en archivos versionados.
 
-## Ejecución del proyecto
+## 7. Ejecución del backend
 
-Desde la carpeta `backend/ecommerce-api`, ejecutar:
+Abrir una terminal PowerShell en:
+
+`backend/ecommerce-api`
+
+Ejecutar:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
@@ -81,170 +163,255 @@ Desde la carpeta `backend/ecommerce-api`, ejecutar:
 
 La API estará disponible en:
 
-```text
-http://127.0.0.1:8080
-```
+`http://localhost:8080`
 
-## Compilación y empaquetado
+## 8. Ejecución del frontend
 
-Para compilar el proyecto:
+Abrir otra terminal PowerShell en:
 
-```powershell
-.\mvnw.cmd clean compile
-```
+`frontend/ecommerce-frontend`
 
-Para generar el paquete:
+Instalar las dependencias:
 
 ```powershell
-.\mvnw.cmd clean package -DskipTests
+npm.cmd install
 ```
 
-El archivo JAR se genera en la carpeta `target`.
+Iniciar la aplicación:
 
-## Autenticación y seguridad
+```powershell
+npm.cmd start
+```
 
-La API utiliza autenticación basada en JWT.
+El frontend estará disponible en:
 
-Para acceder a los endpoints protegidos se debe enviar el token en el encabezado HTTP:
+`http://localhost:4200`
+
+Mantener el backend y el frontend ejecutándose para utilizar la aplicación.
+
+## 9. Funcionalidades implementadas
+
+### Autenticación y usuarios
+- Registro de usuarios.
+- Inicio de sesión.
+- Autenticación mediante JWT.
+- Control de acceso basado en roles.
+- Gestión administrativa de usuarios.
+- Almacenamiento de contraseñas mediante BCrypt.
+
+### Productos
+- Crear productos.
+- Consultar productos.
+- Consultar productos por identificador.
+- Actualizar productos.
+- Eliminar productos.
+- Búsqueda por nombre, rango de precios, estado y disponibilidad de inventario.
+
+### Inventario
+- Registrar entradas.
+- Registrar salidas.
+- Registrar ajustes.
+- Consultar movimientos.
+- Consultar movimientos por producto.
+- Actualización automática de existencias.
+
+### Clientes
+- Crear clientes.
+- Consultar clientes.
+- Consultar clientes por identificador.
+- Actualizar clientes.
+- Eliminar clientes.
+- Validación de documentos duplicados.
+
+### Órdenes
+- Crear órdenes.
+- Consultar órdenes.
+- Consultar órdenes por identificador.
+- Consultar órdenes por cliente.
+- Validar disponibilidad de productos.
+- Actualizar inventario automáticamente.
+- Registrar movimientos de salida asociados a las órdenes.
+
+### Auditoría
+- Registro de operaciones.
+- Consulta de auditoría general.
+- Consulta por entidad.
+- Consulta por usuario.
+
+### Reportes
+- Productos activos.
+- Cinco productos más vendidos.
+- Cinco clientes más frecuentes.
+
+## 10. Endpoints de la API
+
+### Health
+
+| Método | Endpoint |
+|---|---|
+| GET | `/api/health` |
+
+### Autenticación
+
+| Método | Endpoint |
+|---|---|
+| POST | `/api/auth/register` |
+| POST | `/api/auth/login` |
+
+### Productos
+
+| Método | Endpoint |
+|---|---|
+| GET | `/api/products` |
+| GET | `/api/products/{id}` |
+| POST | `/api/products` |
+| PUT | `/api/products/{id}` |
+| DELETE | `/api/products/{id}` |
+
+Filtros disponibles: `name`, `minPrice`, `maxPrice`, `active` e `inStock`.
+
+### Inventario
+
+| Método | Endpoint |
+|---|---|
+| POST | `/api/inventory/movements` |
+| GET | `/api/inventory/movements` |
+| GET | `/api/inventory/products/{productId}/movements` |
+
+### Clientes
+
+| Método | Endpoint |
+|---|---|
+| GET | `/api/customers` |
+| GET | `/api/customers/{id}` |
+| POST | `/api/customers` |
+| PUT | `/api/customers/{id}` |
+| DELETE | `/api/customers/{id}` |
+
+### Órdenes
+
+| Método | Endpoint |
+|---|---|
+| POST | `/api/orders` |
+| GET | `/api/orders` |
+| GET | `/api/orders/{id}` |
+| GET | `/api/orders/customers/{customerId}` |
+
+### Usuarios
+
+| Método | Endpoint | Acceso |
+|---|---|---|
+| GET | `/api/users` | ADMIN |
+| GET | `/api/users/{id}` | ADMIN |
+| PUT | `/api/users/{id}` | ADMIN |
+| DELETE | `/api/users/{id}` | ADMIN |
+
+### Auditoría
+
+| Método | Endpoint | Acceso |
+|---|---|---|
+| GET | `/api/audit` | ADMIN |
+| GET | `/api/audit/entity/{entityName}` | ADMIN |
+| GET | `/api/audit/user/{username}` | ADMIN |
+
+### Reportes
+
+| Método | Endpoint | Acceso |
+|---|---|---|
+| GET | `/api/reports/active-products` | ADMIN |
+| GET | `/api/reports/top-selling-products` | ADMIN |
+| GET | `/api/reports/top-customers` | ADMIN |
+
+## 11. Reglas de negocio de descuentos
+
+El sistema implementa las siguientes reglas:
+
+- **10 %:** descuento para órdenes normales dentro del período promocional.
+- **50 %:** descuento para órdenes aleatorias dentro del período promocional.
+- **5 % adicional:** descuento para clientes frecuentes.
+
+Las fechas promocionales y el umbral de órdenes para clientes frecuentes se configuran mediante la tabla `discount_settings`.
+
+Los descuentos aplicables se acumulan según las condiciones de la orden y del cliente.
+
+## 12. Seguridad
+
+La API implementa:
+
+- Autenticación stateless mediante JWT.
+- Contraseñas protegidas con BCrypt.
+- Autorización basada en roles `ADMIN` y `USER`.
+- Protección de endpoints administrativos.
+- Variables de entorno para credenciales y secretos.
+- Control de acceso mediante Spring Security.
+
+Los endpoints protegidos requieren el encabezado:
 
 ```http
 Authorization: Bearer {token}
 ```
 
-### Endpoints de autenticación
+## 13. Pruebas
 
-| Método | Endpoint | Descripción | Acceso |
-|---|---|---|---|
-| POST | `/api/auth/register` | Registrar usuario | Público |
-| POST | `/api/auth/login` | Iniciar sesión | Público |
+El proyecto cuenta con pruebas automatizadas utilizando JUnit 5 y Mockito.
 
-Los roles disponibles son `ADMIN` y `USER`.
+Para ejecutar todas las pruebas, abrir una terminal en `backend/ecommerce-api` y ejecutar:
 
-Las operaciones de administración de usuarios, auditoría y reportes requieren el rol `ADMIN`.
-
-## Endpoints disponibles
-
-### Health
-
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/health` | Verificar disponibilidad de la API |
-
-### Productos
-
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/products` | Consultar productos |
-| GET | `/api/products/{id}` | Consultar producto por ID |
-| POST | `/api/products` | Crear producto |
-| PUT | `/api/products/{id}` | Actualizar producto |
-| DELETE | `/api/products/{id}` | Eliminar producto |
-
-La consulta de productos permite filtros por nombre, precio mínimo, precio máximo, estado activo y disponibilidad de inventario.
-
-Ejemplo:
-
-```http
-GET /api/products?name=laptop&minPrice=1000000&maxPrice=3000000&active=true&inStock=true
+```powershell
+.\mvnw.cmd clean test
 ```
 
-### Inventario
+### Cobertura de pruebas implementadas
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/api/inventory/movements` | Registrar movimiento de inventario |
-| GET | `/api/inventory/movements` | Consultar movimientos |
-| GET | `/api/inventory/products/{productId}/movements` | Consultar movimientos de un producto |
+| Clase de prueba | Pruebas |
+|---|---:|
+| CustomerServiceTest | 17 |
+| InventoryServiceTest | 14 |
+| OrderServiceTest | 17 |
+| ProductServiceTest | 10 |
+| EcommerceApiApplicationTests | 1 |
+| **Total** | **59** |
 
-Los movimientos permiten registrar entradas, salidas y ajustes de inventario.
+Las pruebas validan operaciones CRUD, reglas de negocio, descuentos, manejo de errores, movimientos de inventario y carga del contexto de Spring Boot.
 
-### Clientes
+Última ejecución registrada:
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/customers` | Consultar clientes |
-| GET | `/api/customers/{id}` | Consultar cliente por ID |
-| POST | `/api/customers` | Crear cliente |
-| PUT | `/api/customers/{id}` | Actualizar cliente |
-| DELETE | `/api/customers/{id}` | Eliminar cliente |
+- Pruebas ejecutadas: 59.
+- Fallidas: 0.
+- Errores: 0.
+- Omitidas: 0.
 
-### Órdenes
+## 14. Compilación y empaquetado
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| POST | `/api/orders` | Crear orden |
-| GET | `/api/orders` | Consultar órdenes |
-| GET | `/api/orders/{id}` | Consultar orden por ID |
-| GET | `/api/orders/customers/{customerId}` | Consultar órdenes de un cliente |
+Desde `backend/ecommerce-api`:
 
-La creación de órdenes contempla validación de productos, disponibilidad de inventario, cálculo de descuentos y actualización automática del stock.
+Compilar:
 
-### Usuarios
+```powershell
+.\mvnw.cmd clean compile
+```
 
-Todos los endpoints de este módulo requieren rol `ADMIN`.
+Generar el paquete:
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/users` | Consultar usuarios |
-| GET | `/api/users/{id}` | Consultar usuario por ID |
-| PUT | `/api/users/{id}` | Actualizar usuario |
-| DELETE | `/api/users/{id}` | Desactivar usuario |
+```powershell
+.\mvnw.cmd clean package
+```
 
-Las contraseñas se almacenan utilizando BCrypt. La eliminación de usuarios se realiza mediante desactivación lógica.
+El archivo JAR se genera dentro de la carpeta `target`.
 
-### Auditoría
+## 15. Control de versiones
 
-Los endpoints requieren rol `ADMIN`.
+El proyecto utiliza Git para el control de versiones y GitHub como repositorio remoto.
 
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/audit` | Consultar registros de auditoría |
-| GET | `/api/audit/entity/{entityName}` | Consultar auditoría por entidad |
-| GET | `/api/audit/user/{username}` | Consultar auditoría por usuario |
+Repositorio:
 
-Se registran solicitudes HTTP, métodos, entidades, usuario asociado y resultado de la operación. No se almacenan contraseñas ni tokens.
+https://github.com/ValeMassi/PRT-209-Ecommerce
 
-### Reportes
+## 16. Consideraciones finales
 
-Los endpoints requieren rol `ADMIN`.
-
-| Método | Endpoint | Descripción |
-|---|---|---|
-| GET | `/api/reports/active-products` | Consultar productos activos |
-| GET | `/api/reports/top-selling-products` | Consultar los 5 productos más vendidos |
-| GET | `/api/reports/top-customers` | Consultar los 5 clientes más frecuentes |
-
-## Reglas de descuentos
-
-La aplicación contempla las siguientes reglas:
-
-- **10 %:** descuento para órdenes normales registradas dentro del período promocional configurado.
-- **50 %:** descuento para órdenes aleatorias registradas dentro del período promocional.
-- **5 % adicional:** descuento para clientes frecuentes.
-
-Las fechas de promoción y el umbral de órdenes para considerar un cliente frecuente se administran mediante la tabla `discount_settings`.
-
-**Nota:** La implementación actual acumula los descuentos aplicables. El umbral de cliente frecuente se configura en la base de datos.
-
-## Pruebas
-
-Los endpoints fueron probados utilizando Bruno, verificando:
-
-- Registro e inicio de sesión.
-- Generación y validación de tokens JWT.
-- Acceso a endpoints protegidos.
-- Operaciones CRUD.
-- Búsqueda avanzada de productos.
-- Movimientos de inventario.
-- Creación de órdenes y aplicación de descuentos.
-- Administración de usuarios.
-- Registros de auditoría.
-- Reportes.
-
-## Consideraciones
-
-- La API utiliza SQL Server como motor de base de datos.
-- La autenticación es stateless mediante JWT.
-- Las operaciones administrativas están protegidas mediante autorización por roles.
-- Las variables sensibles se administran mediante variables de entorno.
-- El proyecto utiliza Maven Wrapper para facilitar su compilación y ejecución.
+- La base de datos utiliza Microsoft SQL Server.
+- Hibernate valida el esquema existente mediante `ddl-auto=validate`.
+- Las credenciales se administran mediante variables de entorno.
+- El backend y frontend se ejecutan de manera independiente.
+- La API utiliza JWT para la autenticación y autorización.
+- Las pruebas automatizadas permiten validar los principales servicios y reglas de negocio.
