@@ -1,0 +1,300 @@
+
+.products-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-heading,
+.table-heading,
+.form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+h1 {
+  color: #263247;
+  font-size: 24px;
+  margin: 0 0 7px;
+}
+
+.page-heading p,
+.form-heading p {
+  color: #8994a5;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* Buttons */
+
+.primary-button,
+.secondary-button,
+.cancel-button {
+  border: none;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #3478f6;
+  color: white;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #2563d9;
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  background: #eaf1ff;
+  color: #3478f6;
+}
+
+.cancel-button {
+  background: #edf0f4;
+  color: #526075;
+}
+
+/* Cards */
+
+.summary-card,
+.table-card,
+.form-card {
+  background: white;
+  border: 1px solid #e9edf3;
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.summary-card {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.summary-card span {
+  color: #8994a5;
+  font-size: 13px;
+}
+
+.summary-card h2 {
+  color: #263247;
+  font-size: 25px;
+  margin: 10px 0 0;
+}
+
+/* Form */
+
+.form-heading {
+  margin-bottom: 25px;
+}
+
+.form-heading h3,
+.table-heading h3 {
+  margin: 0 0 7px;
+  color: #263247;
+  font-size: 16px;
+}
+
+.close-button {
+  border: none;
+  background: #f1f4f8;
+  color: #718096;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.form-group label {
+  color: #39465a;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dce2e9;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  color: #526075;
+  outline: none;
+  background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #3478f6;
+  box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.1);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+/* Table */
+
+.table-heading {
+  margin-bottom: 20px;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  background: #f7f9fc;
+  color: #718096;
+  font-size: 12px;
+  padding: 14px;
+  white-space: nowrap;
+}
+
+td {
+  padding: 16px 14px;
+  border-bottom: 1px solid #edf0f5;
+  color: #526075;
+  font-size: 13px;
+}
+
+td strong {
+  color: #263247;
+}
+
+/* Product status */
+
+.status {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status.active {
+  color: #209b70;
+  background: #e6f8f0;
+}
+
+.status.inactive {
+  color: #c45b5b;
+  background: #fff0f0;
+}
+
+/* Actions */
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.edit-button,
+.activate-button,
+.deactivate-button {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-button {
+  color: #3478f6;
+  background: #eaf1ff;
+}
+
+.activate-button {
+  color: #209b70;
+  background: #e6f8f0;
+}
+
+.deactivate-button {
+  color: #c45b5b;
+  background: #fff0f0;
+}
+
+/* Feedback messages */
+
+.success-message,
+.error-message {
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.success-message {
+  color: #209b70;
+  background: #e6f8f0;
+}
+
+.error-message {
+  color: #b54747;
+  background: #fff0f0;
+}
+
+.message {
+  text-align: center;
+  padding: 35px;
+  color: #8994a5;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .summary-card,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}

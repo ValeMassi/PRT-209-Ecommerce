@@ -114,7 +114,9 @@ public class OrderService {
                 throw new IllegalArgumentException("Product quantity must be positive.");
             }
 
-            Product product = productRepository.findById(itemRequest.getProductId())
+            // Retrieve the product using a pessimistic write lock.
+            Product product = productRepository.findByIdForUpdate(
+                    itemRequest.getProductId())
                     .orElseThrow(() ->
                             new IllegalArgumentException("Product not found."));
 
@@ -173,6 +175,34 @@ public class OrderService {
         Order savedOrder = orderRepository.save(order);
 
         return mapToResponse(savedOrder);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getAllOrders() {
+
+        return orderRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderById(Long id) {
+
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Order not found."));
+
+        return mapToResponse(order);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getCustomerOrders(Long customerId) {
+
+        return orderRepository.findByCustomerIdOrderByCreatedAtDesc(customerId)
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     private OrderResponse mapToResponse(Order order) {

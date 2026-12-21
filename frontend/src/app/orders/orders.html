@@ -1,0 +1,353 @@
+
+<div class="orders-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Órdenes</h1>
+      <p>Gestión y seguimiento de órdenes de compra.</p>
+    </div>
+
+    <button class="btn-primary" (click)="openForm()">
+      <span>+</span> Nueva orden
+    </button>
+  </div>
+
+  <div class="alert success" *ngIf="successMessage">
+    {{ successMessage }}
+    <button (click)="successMessage = ''">×</button>
+  </div>
+
+  <div class="alert error" *ngIf="errorMessage">
+    {{ errorMessage }}
+    <button (click)="errorMessage = ''">×</button>
+  </div>
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">▤</div>
+      <div>
+        <span>Total de órdenes</span>
+        <h2>{{ totalOrders }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">✓</div>
+      <div>
+        <span>Órdenes completadas</span>
+        <h2>{{ completedOrders }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon purple">$</div>
+      <div>
+        <span>Total vendido</span>
+        <h2>{{ totalSales | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Order form -->
+
+  <section class="form-card" *ngIf="showForm">
+
+    <div class="section-header">
+      <div>
+        <h2>Nueva orden</h2>
+        <p>Selecciona el cliente y los productos de la orden.</p>
+      </div>
+
+      <button class="btn-close" (click)="closeForm()">×</button>
+    </div>
+
+    <div class="form-group">
+      <label>Cliente *</label>
+
+      <select [(ngModel)]="selectedCustomerId" name="customerId">
+        <option [ngValue]="null">Seleccionar cliente</option>
+
+        <option
+          *ngFor="let customer of activeCustomers"
+          [ngValue]="customer.id">
+          {{ customer.name }} - {{ customer.documentNumber }}
+        </option>
+      </select>
+
+      <small *ngIf="activeCustomers.length === 0">
+        No hay clientes activos disponibles.
+      </small>
+    </div>
+
+    <div class="items-header">
+      <div>
+        <h3>Productos</h3>
+        <p>Agrega uno o varios productos a la orden.</p>
+      </div>
+
+      <button class="btn-secondary" (click)="addItem()">
+        + Agregar producto
+      </button>
+    </div>
+
+    <div class="order-item" *ngFor="let item of orderItems; let i = index">
+
+      <div class="item-field product-field">
+        <label>Producto *</label>
+
+        <select
+          [(ngModel)]="item.productId"
+          [name]="'product-' + i">
+
+          <option [ngValue]="null">Seleccionar producto</option>
+
+          <option
+            *ngFor="let product of availableProducts"
+            [ngValue]="product.id">
+
+            {{ product.name }} -
+            {{ product.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+          </option>
+        </select>
+
+        <small *ngIf="item.productId">
+          Stock disponible: {{ getProductStock(item.productId) }}
+        </small>
+      </div>
+
+      <div class="item-field quantity-field">
+        <label>Cantidad *</label>
+
+        <input
+          type="number"
+          min="1"
+          [max]="getProductStock(item.productId)"
+          [(ngModel)]="item.quantity"
+          [name]="'quantity-' + i">
+      </div>
+
+      <div class="item-field subtotal-field">
+        <label>Subtotal</label>
+
+        <strong>
+          {{ getItemSubtotal(item) | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+        </strong>
+      </div>
+
+      <button
+        class="btn-remove"
+        title="Eliminar producto"
+        [disabled]="orderItems.length === 1"
+        (click)="removeItem(i)">
+        ×
+      </button>
+
+    </div>
+
+    <div class="order-options">
+      <label class="checkbox-option">
+        <input
+          type="checkbox"
+          [(ngModel)]="randomOrder"
+          name="randomOrder">
+
+        <span>
+          Orden aleatoria
+          <small>El backend determinará el descuento correspondiente.</small>
+        </span>
+      </label>
+    </div>
+
+    <div class="order-total-preview">
+      <span>Subtotal estimado</span>
+      <strong>
+        {{ subtotalPreview | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+      </strong>
+      <small>El descuento y el total final serán calculados por el backend.</small>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-cancel" (click)="closeForm()" [disabled]="saving">
+        Cancelar
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="createOrder()"
+        [disabled]="saving || activeCustomers.length === 0 || availableProducts.length === 0">
+
+        {{ saving ? 'Procesando...' : 'Crear orden' }}
+      </button>
+    </div>
+
+  </section>
+
+  <!-- Orders history -->
+
+  <section class="table-card">
+
+    <div class="section-header">
+      <div>
+        <h2>Historial de órdenes</h2>
+        <p>Consulta las órdenes registradas en el sistema.</p>
+      </div>
+
+      <button class="btn-refresh" (click)="loadData()" [disabled]="loading">
+        ↻ Actualizar
+      </button>
+    </div>
+
+    <div class="loading" *ngIf="loading">
+      Cargando órdenes...
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && orders.length === 0">
+      <div class="empty-icon">▤</div>
+      <h3>No hay órdenes registradas</h3>
+      <p>Cuando registres una orden, aparecerá en esta sección.</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && orders.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Orden</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Subtotal</th>
+            <th>Descuento</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let order of orders">
+
+            <td class="order-number">#{{ order.id }}</td>
+
+            <td>{{ getCustomerName(order.customerId) }}</td>
+
+            <td>{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+
+            <td>
+              {{ order.subtotal | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+            </td>
+
+            <td>
+              <span class="discount-value" *ngIf="order.discountPercentage > 0">
+                {{ order.discountPercentage }}%
+              </span>
+              <span *ngIf="order.discountPercentage === 0">—</span>
+            </td>
+
+            <td class="total-value">
+              {{ order.total | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+            </td>
+
+            <td>
+              <span class="status-badge" [ngClass]="order.status.toLowerCase()">
+                {{ getStatusLabel(order.status) }}
+              </span>
+            </td>
+
+            <td>
+              <button class="btn-view" (click)="viewOrder(order)">
+                Ver detalle
+              </button>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- Order detail -->
+
+  <div class="modal-overlay" *ngIf="selectedOrder">
+
+    <div class="detail-modal">
+
+      <div class="section-header">
+        <div>
+          <h2>Orden #{{ selectedOrder.id }}</h2>
+          <p>{{ selectedOrder.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+
+        <button class="btn-close" (click)="closeOrderDetail()">×</button>
+      </div>
+
+      <div class="detail-customer">
+        <span>Cliente</span>
+        <strong>{{ getCustomerName(selectedOrder.customerId) }}</strong>
+      </div>
+
+      <div class="detail-customer">
+        <span>Estado</span>
+        <strong>{{ getStatusLabel(selectedOrder.status) }}</strong>
+      </div>
+
+      <div class="detail-customer" *ngIf="selectedOrder.randomOrder">
+        <span>Tipo de orden</span>
+        <strong>Orden aleatoria</strong>
+      </div>
+
+      <h3>Productos</h3>
+
+      <div class="detail-item" *ngFor="let item of selectedOrder.items">
+
+        <div>
+          <strong>{{ item.productName }}</strong>
+          <small>
+            {{ item.quantity }} ×
+            {{ item.unitPrice | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+          </small>
+        </div>
+
+        <strong>
+          {{ item.lineTotal | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+        </strong>
+
+      </div>
+
+      <div class="detail-totals">
+
+        <div>
+          <span>Subtotal</span>
+          <strong>
+            {{ selectedOrder.subtotal | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Descuento ({{ selectedOrder.discountPercentage }}%)</span>
+          <strong class="discount-value">
+            -{{ selectedOrder.discountAmount | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+          </strong>
+        </div>
+
+        <div class="final-total">
+          <span>Total</span>
+          <strong>
+            {{ selectedOrder.total | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <button class="btn-primary full-width" (click)="closeOrderDetail()">
+        Cerrar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

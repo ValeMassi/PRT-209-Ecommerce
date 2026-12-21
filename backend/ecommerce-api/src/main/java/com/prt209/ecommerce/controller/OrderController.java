@@ -3,8 +3,6 @@ package com.prt209.ecommerce.controller;
 
 import com.prt209.ecommerce.dto.CreateOrderRequest;
 import com.prt209.ecommerce.dto.OrderResponse;
-import com.prt209.ecommerce.entity.Order;
-import com.prt209.ecommerce.repository.OrderRepository;
 import com.prt209.ecommerce.service.OrderService;
 
 import org.springframework.http.HttpStatus;
@@ -18,13 +16,9 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
-    private final OrderRepository orderRepository;
 
-    public OrderController(
-            OrderService orderService,
-            OrderRepository orderRepository) {
+    public OrderController(OrderService orderService) {
         this.orderService = orderService;
-        this.orderRepository = orderRepository;
     }
 
     @PostMapping
@@ -37,25 +31,22 @@ public class OrderController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Order>> getAllOrders() {
-        return ResponseEntity.ok(orderRepository.findAll());
+    public ResponseEntity<List<OrderResponse>> getAllOrders() {
+        return ResponseEntity.ok(orderService.getAllOrders());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Order> getOrderById(
+    public ResponseEntity<OrderResponse> getOrderById(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                orderRepository.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException("Order not found.")));
+        return ResponseEntity.ok(orderService.getOrderById(id));
     }
 
     @GetMapping("/customers/{customerId}")
-    public ResponseEntity<List<Order>> getCustomerOrders(
+    public ResponseEntity<List<OrderResponse>> getCustomerOrders(
             @PathVariable Long customerId) {
 
         return ResponseEntity.ok(
-                orderRepository.findByCustomerIdOrderByCreatedAtDesc(customerId));
+                orderService.getCustomerOrders(customerId));
     }
 }

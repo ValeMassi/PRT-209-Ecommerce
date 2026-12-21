@@ -1,0 +1,266 @@
+
+<div class="products-page">
+
+  <!-- Page heading -->
+  <div class="page-heading">
+    <div>
+      <h1>Productos</h1>
+      <p>Administra el catálogo de productos de tu comercio.</p>
+    </div>
+
+    <button
+      class="primary-button"
+      (click)="openCreateForm()">
+      + Nuevo producto
+    </button>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="summary-card">
+    <div>
+      <span>Total de productos</span>
+      <h2>{{ products().length }}</h2>
+    </div>
+
+    <div>
+      <span>Productos activos</span>
+      <h2>{{ activeProducts() }}</h2>
+    </div>
+
+    <div>
+      <span>Sin existencias</span>
+      <h2>{{ outOfStockProducts() }}</h2>
+    </div>
+  </div>
+
+  <!-- Feedback messages -->
+  @if (message()) {
+    <div class="success-message">
+      {{ message() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Product form -->
+  @if (showForm()) {
+    <section class="form-card">
+
+      <div class="form-heading">
+        <div>
+          <h3>
+            {{ editingProduct() ? 'Editar producto' : 'Registrar nuevo producto' }}
+          </h3>
+          <p>Completa la información del producto.</p>
+        </div>
+
+        <button
+          class="close-button"
+          type="button"
+          (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      <form #productForm="ngForm" (ngSubmit)="saveProduct()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="name">Nombre del producto *</label>
+            <input
+              id="name"
+              type="text"
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="Ej. Laptop Lenovo"
+              required
+              maxlength="150">
+          </div>
+
+          <div class="form-group">
+            <label for="description">Descripción</label>
+            <input
+              id="description"
+              type="text"
+              name="description"
+              [(ngModel)]="form.description"
+              placeholder="Descripción del producto"
+              maxlength="1000">
+          </div>
+
+          <div class="form-group">
+            <label for="price">Precio (COP) *</label>
+            <input
+              id="price"
+              type="number"
+              name="price"
+              [(ngModel)]="form.price"
+              min="0.01"
+              step="0.01"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="stock">Cantidad en inventario *</label>
+            <input
+              id="stock"
+              type="number"
+              name="stock"
+              [(ngModel)]="form.stock"
+              min="0"
+              step="1"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="active">Estado</label>
+            <select
+              id="active"
+              name="active"
+              [(ngModel)]="form.active">
+              <option [ngValue]="true">Activo</option>
+              <option [ngValue]="false">Inactivo</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()"
+            [disabled]="saving()">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving() || productForm.invalid">
+            {{
+              saving()
+                ? 'Guardando...'
+                : editingProduct()
+                  ? 'Guardar cambios'
+                  : 'Guardar producto'
+            }}
+          </button>
+
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- Products table -->
+  <section class="table-card">
+
+    <div class="table-heading">
+      <h3>Listado de productos</h3>
+
+      <button
+        class="secondary-button"
+        (click)="loadProducts()"
+        [disabled]="loading()">
+        {{ loading() ? 'Cargando...' : 'Actualizar' }}
+      </button>
+    </div>
+
+    @if (loading()) {
+
+      <div class="message">
+        Cargando productos...
+      </div>
+
+    } @else if (products().length === 0) {
+
+      <div class="message">
+        No hay productos registrados.
+      </div>
+
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Descripción</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (product of products(); track product.id) {
+              <tr>
+
+                <td>#{{ product.id }}</td>
+
+                <td>
+                  <strong>{{ product.name }}</strong>
+                </td>
+
+                <td>
+                  {{ product.description || 'Sin descripción' }}
+                </td>
+
+                <td>
+                  {{ product.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+                </td>
+
+                <td>{{ product.stock }}</td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.active]="product.active"
+                    [class.inactive]="!product.active">
+                    {{ product.active ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="edit-button"
+                      type="button"
+                      (click)="openEditForm(product)">
+                      Editar
+                    </button>
+
+                    <button
+                      [class.activate-button]="!product.active"
+                      [class.deactivate-button]="product.active"
+                      type="button"
+                      [disabled]="saving()"
+                      (click)="toggleProductStatus(product)">
+                      {{ product.active ? 'Desactivar' : 'Activar' }}
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            }
+          </tbody>
+        </table>
+
+      </div>
+    }
+
+  </section>
+
+</div>

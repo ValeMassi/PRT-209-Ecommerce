@@ -1,0 +1,232 @@
+
+<div class="customers-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Clientes</h1>
+      <p>Administra la información de tus clientes.</p>
+    </div>
+
+    <button class="primary-button" (click)="openCreateForm()">
+      + Nuevo cliente
+    </button>
+  </div>
+
+  <div class="summary-card">
+    <div>
+      <span>Total de clientes</span>
+      <h2>{{ totalCustomers() }}</h2>
+    </div>
+
+    <div>
+      <span>Clientes activos</span>
+      <h2>{{ activeCustomers() }}</h2>
+    </div>
+
+    <div>
+      <span>Clientes inactivos</span>
+      <h2>{{ inactiveCustomers() }}</h2>
+    </div>
+  </div>
+
+  @if (message()) {
+    <div class="success-message">{{ message() }}</div>
+  }
+
+  @if (error()) {
+    <div class="error-message">{{ error() }}</div>
+  }
+
+  @if (showForm()) {
+    <section class="form-card">
+
+      <div class="form-heading">
+        <div>
+          <h3>
+            {{ editingCustomer() ? 'Editar cliente' : 'Registrar nuevo cliente' }}
+          </h3>
+          <p>Completa la información del cliente.</p>
+        </div>
+
+        <button class="close-button" type="button" (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      <form #customerForm="ngForm" (ngSubmit)="saveCustomer()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="name">Nombre completo *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              [(ngModel)]="form.name"
+              required
+              maxlength="150"
+              placeholder="Nombre del cliente">
+          </div>
+
+          <div class="form-group">
+            <label for="documentNumber">Número de documento *</label>
+            <input
+              id="documentNumber"
+              name="documentNumber"
+              type="text"
+              [(ngModel)]="form.documentNumber"
+              required
+              maxlength="30"
+              placeholder="Número de identificación">
+          </div>
+
+          <div class="form-group">
+            <label for="email">Correo electrónico</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="form.email"
+              maxlength="150"
+              placeholder="correo@ejemplo.com">
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Teléfono</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              [(ngModel)]="form.phone"
+              maxlength="30"
+              placeholder="Teléfono de contacto">
+          </div>
+
+          <div class="form-group">
+            <label for="active">Estado</label>
+            <select
+              id="active"
+              name="active"
+              [(ngModel)]="form.active">
+              <option [ngValue]="true">Activo</option>
+              <option [ngValue]="false">Inactivo</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()"
+            [disabled]="saving()">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving() || customerForm.invalid">
+            {{
+              saving()
+                ? 'Guardando...'
+                : editingCustomer()
+                  ? 'Guardar cambios'
+                  : 'Guardar cliente'
+            }}
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <section class="table-card">
+
+    <div class="table-heading">
+      <h3>Listado de clientes</h3>
+
+      <button
+        class="secondary-button"
+        (click)="loadCustomers()"
+        [disabled]="loading()">
+        {{ loading() ? 'Cargando...' : 'Actualizar' }}
+      </button>
+    </div>
+
+    @if (loading()) {
+
+      <div class="message">Cargando clientes...</div>
+
+    } @else if (customers().length === 0) {
+
+      <div class="message">No hay clientes registrados.</div>
+
+    } @else {
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Documento</th>
+              <th>Correo</th>
+              <th>Teléfono</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (customer of customers(); track customer.id) {
+              <tr>
+                <td>#{{ customer.id }}</td>
+                <td><strong>{{ customer.name }}</strong></td>
+                <td>{{ customer.documentNumber }}</td>
+                <td>{{ customer.email || 'No registrado' }}</td>
+                <td>{{ customer.phone || 'No registrado' }}</td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.active]="customer.active"
+                    [class.inactive]="!customer.active">
+                    {{ customer.active ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="edit-button"
+                      type="button"
+                      [disabled]="saving()"
+                      (click)="openEditForm(customer)">
+                      Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      [class.activate-button]="!customer.active"
+                      [class.deactivate-button]="customer.active"
+                      [disabled]="saving()"
+                      (click)="toggleCustomerStatus(customer)">
+                      {{ customer.active ? 'Desactivar' : 'Activar' }}
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </section>
+
+</div>

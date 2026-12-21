@@ -1,0 +1,330 @@
+
+<div class="inventory-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Inventario</h1>
+      <p>Controla las existencias y los movimientos de tus productos.</p>
+    </div>
+
+    <button
+      class="primary-button"
+      type="button"
+      (click)="openCreateForm()">
+      + Nuevo movimiento
+    </button>
+  </div>
+
+  <!-- Summary indicators -->
+  <div class="summary-card">
+
+    <div>
+      <span>Productos registrados</span>
+      <h2>{{ totalProducts() }}</h2>
+    </div>
+
+    <div>
+      <span>Unidades disponibles</span>
+      <h2>{{ totalUnits }}</h2>
+    </div>
+
+    <div>
+      <span>Stock bajo (1 a 5)</span>
+      <h2>{{ lowStockProducts() }}</h2>
+    </div>
+
+    <div>
+      <span>Sin existencias</span>
+      <h2>{{ outOfStockProducts() }}</h2>
+    </div>
+
+  </div>
+
+  @if (message()) {
+    <div class="success-message">
+      {{ message() }}
+    </div>
+  }
+
+  @if (error()) {
+    <div class="error-message">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Movement form -->
+  @if (showForm()) {
+
+    <section class="form-card">
+
+      <div class="form-heading">
+        <div>
+          <h3>Registrar movimiento</h3>
+          <p>Selecciona el producto y el tipo de operación.</p>
+        </div>
+
+        <button
+          class="close-button"
+          type="button"
+          (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      <form #movementForm="ngForm" (ngSubmit)="saveMovement()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="productId">Producto *</label>
+
+            <select
+              id="productId"
+              name="productId"
+              [(ngModel)]="form.productId"
+              required>
+
+              <option [ngValue]="0" disabled>
+                Selecciona un producto
+              </option>
+
+              @for (product of products(); track product.id) {
+                <option [ngValue]="product.id">
+                  {{ product.name }} - Stock: {{ product.stock }}
+                </option>
+              }
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="movementType">Tipo de movimiento *</label>
+
+            <select
+              id="movementType"
+              name="movementType"
+              [(ngModel)]="form.movementType"
+              required>
+
+              <option value="ENTRY">Entrada</option>
+              <option value="EXIT">Salida</option>
+              <option value="ADJUSTMENT">Ajuste</option>
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quantity">Cantidad *</label>
+
+            <input
+              id="quantity"
+              name="quantity"
+              type="number"
+              [(ngModel)]="form.quantity"
+              [min]="form.movementType === 'ADJUSTMENT' ? null : 1"
+              step="1"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="reason">Motivo</label>
+
+            <input
+              id="reason"
+              name="reason"
+              type="text"
+              [(ngModel)]="form.reason"
+              maxlength="500"
+              placeholder="Ej. Compra de mercancía">
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()"
+            [disabled]="saving()">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving() || movementForm.invalid || form.quantity === 0">
+
+            {{ saving() ? 'Registrando...' : 'Registrar movimiento' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+  }
+
+  <!-- Current inventory -->
+  <section class="table-card">
+
+    <div class="table-heading">
+      <h3>Existencias actuales</h3>
+
+      <button
+        class="secondary-button"
+        type="button"
+        (click)="loadInventory()"
+        [disabled]="loading()">
+
+        {{ loading() ? 'Cargando...' : 'Actualizar' }}
+
+      </button>
+    </div>
+
+    @if (loading()) {
+
+      <div class="message">Cargando inventario...</div>
+
+    } @else if (products().length === 0) {
+
+      <div class="message">No hay productos registrados.</div>
+
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Precio</th>
+              <th>Existencias</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (product of products(); track product.id) {
+
+              <tr>
+                <td>#{{ product.id }}</td>
+
+                <td>
+                  <strong>{{ product.name }}</strong>
+                </td>
+
+                <td>
+                  {{ product.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+                </td>
+
+                <td>
+                  <strong>{{ product.stock }}</strong>
+                </td>
+
+                <td>
+                  @if (product.stock <= 0) {
+                    <span class="status inactive">Sin existencias</span>
+                  } @else if (product.stock <= 5) {
+                    <span class="status warning">Stock bajo</span>
+                  } @else {
+                    <span class="status active">Disponible</span>
+                  }
+                </td>
+              </tr>
+
+            }
+          </tbody>
+        </table>
+
+      </div>
+    }
+
+  </section>
+
+  <!-- Movement history -->
+  <section class="table-card">
+
+    <div class="table-heading">
+      <h3>Historial de movimientos</h3>
+    </div>
+
+    @if (loading()) {
+
+      <div class="message">Cargando movimientos...</div>
+
+    } @else if (movements().length === 0) {
+
+      <div class="message">Todavía no hay movimientos registrados.</div>
+
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha</th>
+              <th>Producto</th>
+              <th>Tipo</th>
+              <th>Cantidad</th>
+              <th>Stock anterior</th>
+              <th>Stock nuevo</th>
+              <th>Motivo</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (movement of movements(); track movement.id) {
+
+              <tr>
+
+                <td>#{{ movement.id }}</td>
+
+                <td>
+                  {{ movement.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+
+                <td>
+                  {{ movement.product?.name || 'Producto #' + movement.product?.id }}
+                </td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.entry]="movement.movementType === 'ENTRY'"
+                    [class.exit]="movement.movementType === 'EXIT'"
+                    [class.warning]="movement.movementType === 'ADJUSTMENT'">
+
+                    {{ getMovementLabel(movement.movementType) }}
+
+                  </span>
+                </td>
+
+                <td>{{ movement.quantity }}</td>
+
+                <td>{{ movement.previousStock }}</td>
+
+                <td>
+                  <strong>{{ movement.newStock }}</strong>
+                </td>
+
+                <td>{{ movement.reason || 'Sin motivo' }}</td>
+
+              </tr>
+
+            }
+
+          </tbody>
+        </table>
+
+      </div>
+    }
+
+  </section>
+
+</div>

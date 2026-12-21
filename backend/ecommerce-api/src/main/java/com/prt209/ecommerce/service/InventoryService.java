@@ -28,6 +28,10 @@ public class InventoryService {
     @Transactional
     public InventoryMovement registerMovement(InventoryMovementRequest request) {
 
+        if (request == null) {
+            throw new IllegalArgumentException("Movement request is required.");
+        }
+
         if (request.getProductId() == null || request.getProductId() <= 0) {
             throw new IllegalArgumentException("A valid product ID is required.");
         }
@@ -46,7 +50,8 @@ public class InventoryService {
                     "Quantity must be positive for entries and exits.");
         }
 
-        Product product = productRepository.findById(request.getProductId())
+        // Retrieve the product using a pessimistic write lock.
+        Product product = productRepository.findByIdForUpdate(request.getProductId())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Product not found."));
 

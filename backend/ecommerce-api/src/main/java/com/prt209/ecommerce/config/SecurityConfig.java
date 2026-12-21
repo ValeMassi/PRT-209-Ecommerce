@@ -28,6 +28,11 @@ import com.nimbusds.jose.jwk.OctetSequenceKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.proc.SecurityContext;
 
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.Arrays;
+
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -81,6 +86,42 @@ public JwtEncoder jwtEncoder(SecretKey jwtSecretKey) {
         return new BCryptPasswordEncoder();
     }
 
+
+@Bean
+public CorsConfigurationSource corsConfigurationSource() {
+
+    CorsConfiguration configuration = new CorsConfiguration();
+
+    configuration.setAllowedOrigins(
+        List.of(
+            "http://localhost:4200",
+            "http://localhost:4201"
+        )
+    );
+
+    configuration.setAllowedMethods(
+        Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
+    );
+
+    configuration.setAllowedHeaders(
+        Arrays.asList("Authorization", "Content-Type", "Accept")
+    );
+
+    configuration.setExposedHeaders(
+        List.of("Authorization")
+    );
+
+    configuration.setAllowCredentials(false);
+
+    UrlBasedCorsConfigurationSource source =
+        new UrlBasedCorsConfigurationSource();
+
+    source.registerCorsConfiguration("/**", configuration);
+
+    return source;
+}
+
+
 @Bean
 public JwtAuthenticationConverter jwtAuthenticationConverter() {
 
@@ -100,6 +141,7 @@ public JwtAuthenticationConverter jwtAuthenticationConverter() {
             throws Exception {
 
         http
+            .cors(Customizer.withDefaults())
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)

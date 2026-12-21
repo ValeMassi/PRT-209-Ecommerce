@@ -1,0 +1,276 @@
+
+<div class="users-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Usuarios</h1>
+      <p>Administra los usuarios y sus permisos de acceso al sistema.</p>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon total">♙</div>
+      <div>
+        <span>Total de usuarios</span>
+        <h2>{{ totalUsers }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon active">✓</div>
+      <div>
+        <span>Usuarios activos</span>
+        <h2>{{ activeUsers }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon inactive">×</div>
+      <div>
+        <span>Usuarios inactivos</span>
+        <h2>{{ inactiveUsers }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  @if (successMessage) {
+    <div class="success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (showForm && selectedUser) {
+    <section class="form-card">
+
+      <div class="form-heading">
+        <div>
+          <h3>Editar usuario #{{ selectedUser.id }}</h3>
+          <p>Actualiza la información y el rol del usuario.</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeForm()">
+          ×
+        </button>
+      </div>
+
+      <form #userForm="ngForm" (ngSubmit)="saveUser()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="name">Nombre *</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              [(ngModel)]="form.name"
+              maxlength="150"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Correo electrónico *</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="form.email"
+              maxlength="150"
+              required
+              email>
+          </div>
+
+          <div class="form-group">
+            <label for="role">Rol *</label>
+            <select
+              id="role"
+              name="role"
+              [(ngModel)]="form.role"
+              required>
+              <option value="USER">Usuario</option>
+              <option value="ADMIN">Administrador</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="active">Estado</label>
+            <select
+              id="active"
+              name="active"
+              [(ngModel)]="form.active">
+              <option [ngValue]="true">Activo</option>
+              <option [ngValue]="false">Inactivo</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeForm()"
+            [disabled]="saving">
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="saving || userForm.invalid">
+            {{ saving ? 'Guardando...' : 'Guardar cambios' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+  }
+
+  <section class="table-card">
+
+    <div class="table-heading">
+      <div>
+        <h3>Listado de usuarios</h3>
+        <p>Consulta y administra los usuarios registrados.</p>
+      </div>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadUsers()"
+        [disabled]="loading">
+        {{ loading ? 'Actualizando...' : '↻ Actualizar' }}
+      </button>
+    </div>
+
+    <div class="filters">
+
+      <div class="search-box">
+        <input
+          type="text"
+          name="searchTerm"
+          [(ngModel)]="searchTerm"
+          placeholder="Buscar por nombre o correo...">
+      </div>
+
+      <select
+        name="statusFilter"
+        [(ngModel)]="statusFilter">
+        <option value="ALL">Todos los estados</option>
+        <option value="ACTIVE">Activos</option>
+        <option value="INACTIVE">Inactivos</option>
+      </select>
+
+    </div>
+
+    @if (loading) {
+
+      <div class="message">Cargando usuarios...</div>
+
+    } @else if (filteredUsers.length === 0) {
+
+      <div class="message">
+        No se encontraron usuarios.
+      </div>
+
+    } @else {
+
+      <div class="table-container">
+
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Correo electrónico</th>
+              <th>Rol</th>
+              <th>Fecha de registro</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (user of filteredUsers; track user.id) {
+
+              <tr>
+                <td>#{{ user.id }}</td>
+
+                <td>
+                  <strong>{{ user.name }}</strong>
+                </td>
+
+                <td>{{ user.email }}</td>
+
+                <td>
+                  <span
+                    class="role-badge"
+                    [class.admin]="user.role === 'ADMIN'">
+                    {{ getRoleLabel(user.role) }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ user.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                </td>
+
+                <td>
+                  @if (user.active) {
+                    <span class="status active">Activo</span>
+                  } @else {
+                    <span class="status inactive">Inactivo</span>
+                  }
+                </td>
+
+                <td>
+                  <div class="actions">
+
+                    <button
+                      type="button"
+                      class="edit-button"
+                      (click)="openEditForm(user)">
+                      Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      [class.activate-button]="!user.active"
+                      [class.deactivate-button]="user.active"
+                      (click)="toggleUserStatus(user)">
+                      {{ user.active ? 'Desactivar' : 'Activar' }}
+                    </button>
+
+                  </div>
+                </td>
+              </tr>
+
+            }
+          </tbody>
+        </table>
+
+      </div>
+
+      <div class="table-footer">
+        Mostrando {{ filteredUsers.length }} de {{ totalUsers }} usuarios.
+      </div>
+
+    }
+
+  </section>
+
+</div>

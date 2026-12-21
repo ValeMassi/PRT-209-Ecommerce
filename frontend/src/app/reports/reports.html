@@ -1,0 +1,237 @@
+
+<div class="reports-page">
+
+  <div class="page-heading">
+    <div>
+      <h1>Informes</h1>
+      <p>Consulta indicadores y estadísticas del comercio.</p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="loadReports()"
+      [disabled]="loading()">
+
+      {{ loading() ? 'Actualizando...' : '↻ Actualizar informes' }}
+
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon products">▣</div>
+      <div>
+        <span>Productos activos</span>
+        <h2>{{ totalActiveProducts() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon stock">▤</div>
+      <div>
+        <span>Unidades disponibles</span>
+        <h2>{{ totalAvailableUnits() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon sales">↗</div>
+      <div>
+        <span>Unidades vendidas</span>
+        <h2>{{ totalUnitsSold() }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon customers">♙</div>
+      <div>
+        <span>Clientes destacados</span>
+        <h2>{{ totalCustomers() }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  @if (loading()) {
+
+    <div class="loading-card">
+      Cargando informes...
+    </div>
+
+  } @else if (!errorMessage()) {
+
+    <section class="report-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Productos activos</h3>
+          <p>Listado de productos disponibles en el sistema.</p>
+        </div>
+
+        <span class="count-badge">
+          {{ activeProducts().length }} productos
+        </span>
+      </div>
+
+      @if (activeProducts().length === 0) {
+
+        <div class="empty-message">
+          No hay productos activos registrados.
+        </div>
+
+      } @else {
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Producto</th>
+                <th>Precio</th>
+                <th>Existencias</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (product of activeProducts(); track product.id) {
+                <tr>
+                  <td>#{{ product.id }}</td>
+                  <td><strong>{{ product.name }}</strong></td>
+                  <td>
+                    {{ product.price | currency:'COP':'symbol-narrow':'1.0-0':'es-CO' }}
+                  </td>
+                  <td><strong>{{ product.stock }}</strong></td>
+                  <td>
+                    @if (product.stock <= 0) {
+                      <span class="status inactive">Sin existencias</span>
+                    } @else if (product.stock <= 5) {
+                      <span class="status warning">Stock bajo</span>
+                    } @else {
+                      <span class="status active">Disponible</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+    </section>
+
+    <section class="report-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Productos más vendidos</h3>
+          <p>Ranking de productos según las unidades vendidas.</p>
+        </div>
+      </div>
+
+      @if (topSellingProducts().length === 0) {
+
+        <div class="empty-message">
+          Todavía no hay información de ventas por producto.
+        </div>
+
+      } @else {
+
+        <div class="ranking-list">
+          @for (product of topSellingProducts(); track product.productId; let i = $index) {
+
+            <div class="ranking-item">
+              <div class="ranking-info">
+
+                <div class="ranking-position">
+                  {{ i + 1 }}
+                </div>
+
+                <div class="ranking-details">
+                  <strong>{{ product.productName }}</strong>
+
+                  <div class="progress-track">
+                    <div
+                      class="progress-fill product-fill"
+                      [style.width.%]="getProductBarWidth(product.unitsSold)">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ranking-value">
+                  <strong>{{ product.unitsSold }}</strong>
+                  <span>unidades</span>
+                </div>
+
+              </div>
+            </div>
+
+          }
+        </div>
+      }
+
+    </section>
+
+    <section class="report-card">
+
+      <div class="section-heading">
+        <div>
+          <h3>Clientes principales</h3>
+          <p>Ranking de clientes según el número de órdenes realizadas.</p>
+        </div>
+      </div>
+
+      @if (topCustomers().length === 0) {
+
+        <div class="empty-message">
+          Todavía no hay información de clientes.
+        </div>
+
+      } @else {
+
+        <div class="ranking-list">
+          @for (customer of topCustomers(); track customer.customerId; let i = $index) {
+
+            <div class="ranking-item">
+              <div class="ranking-info">
+
+                <div class="ranking-position customer-position">
+                  {{ i + 1 }}
+                </div>
+
+                <div class="ranking-details">
+                  <strong>{{ customer.customerName }}</strong>
+
+                  <div class="progress-track">
+                    <div
+                      class="progress-fill customer-fill"
+                      [style.width.%]="getCustomerBarWidth(customer.totalOrders)">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="ranking-value">
+                  <strong>{{ customer.totalOrders }}</strong>
+                  <span>órdenes</span>
+                </div>
+
+              </div>
+            </div>
+
+          }
+        </div>
+      }
+
+    </section>
+
+  }
+
+</div>
