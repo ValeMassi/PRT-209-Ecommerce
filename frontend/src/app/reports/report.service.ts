@@ -29,7 +29,7 @@ export class ReportService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl = 'http://localhost:8080/api/reports';
+  private readonly apiUrl = '/api/reports';
 
   getActiveProducts(): Observable<ActiveProductReport[]> {
     return this.http.get<ActiveProductReport[]>(

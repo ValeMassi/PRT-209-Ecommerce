@@ -30,7 +30,7 @@ export interface CurrentUser {
 export class AuthService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = '/api/auth';
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http

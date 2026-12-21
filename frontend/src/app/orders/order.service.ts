@@ -41,7 +41,7 @@ export interface Order {
 export class OrderService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/orders';
+  private readonly apiUrl = '/api/orders';
 
   getOrders(): Observable<Order[]> {
     return this.http.get<Order[]>(this.apiUrl);

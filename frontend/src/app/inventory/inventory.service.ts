@@ -31,8 +31,8 @@ export class InventoryService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly inventoryUrl = 'http://localhost:8080/api/inventory';
-  private readonly productsUrl = 'http://localhost:8080/api/products';
+  private readonly inventoryUrl = '/api/inventory';
+  private readonly productsUrl = '/api/products';
 
   getProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(this.productsUrl);

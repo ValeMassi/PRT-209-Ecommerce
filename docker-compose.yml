@@ -1,0 +1,23 @@
+﻿services:
+  backend:
+    build:
+      context: ./backend/ecommerce-api
+      dockerfile: Dockerfile
+    container_name: prt209-backend
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:sqlserver://host.docker.internal:1433;databaseName=PRT209_Ecommerce;encrypt=true;trustServerCertificate=true"
+      SPRING_DATASOURCE_USERNAME: ecommerce_app
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD no está configurada}"
+      APP_JWT_SECRET: "${JWT_SECRET:?JWT_SECRET no está configurada}"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: prt209-frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - backend
+    restart: unless-stopped

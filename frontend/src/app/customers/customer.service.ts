@@ -28,7 +28,7 @@ export interface CustomerRequest {
 export class CustomerService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/customers';
+  private readonly apiUrl = '/api/customers';
 
   getCustomers(): Observable<Customer[]> {
     return this.http.get<Customer[]>(this.apiUrl);

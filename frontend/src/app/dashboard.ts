@@ -33,8 +33,8 @@ interface Movement {
 
       <div class="welcome">
         <div>
-          <h1>¡Bienvenido al panel de control!</h1>
-          <p>Resumen general de tu comercio electrónico.</p>
+          <h1>Â¡Bienvenido al panel de control!</h1>
+          <p>Resumen general de tu comercio electrÃ³nico.</p>
         </div>
         <span class="date-label">PRT-209 Commerce</span>
       </div>
@@ -48,7 +48,7 @@ interface Movement {
         <div class="stat-card">
           <div class="stat-header">
             <span>Productos activos</span>
-            <span class="stat-icon blue">▣</span>
+            <span class="stat-icon blue">â–£</span>
           </div>
           <h2>{{ totalActiveProducts() }}</h2>
           <p>Productos disponibles</p>
@@ -56,17 +56,17 @@ interface Movement {
 
         <div class="stat-card">
           <div class="stat-header">
-            <span>Órdenes registradas</span>
-            <span class="stat-icon purple">▧</span>
+            <span>Ã“rdenes registradas</span>
+            <span class="stat-icon purple">â–§</span>
           </div>
           <h2>{{ totalOrders() }}</h2>
-          <p>Órdenes del sistema</p>
+          <p>Ã“rdenes del sistema</p>
         </div>
 
         <div class="stat-card">
           <div class="stat-header">
             <span>Clientes</span>
-            <span class="stat-icon orange">♙</span>
+            <span class="stat-icon orange">â™™</span>
           </div>
           <h2>{{ totalActiveCustomers() }}</h2>
           <p>Clientes registrados</p>
@@ -75,7 +75,7 @@ interface Movement {
         <div class="stat-card">
           <div class="stat-header">
             <span>Movimientos de inventario</span>
-            <span class="stat-icon green">▤</span>
+            <span class="stat-icon green">â–¤</span>
           </div>
           <h2>{{ totalMovements() }}</h2>
           <p>Movimientos registrados</p>
@@ -92,7 +92,7 @@ interface Movement {
           </div>
 
           <div class="summary-item">
-            <span>Gestión de productos</span>
+            <span>GestiÃ³n de productos</span>
             <strong>Disponible</strong>
           </div>
           <div class="summary-item">
@@ -100,21 +100,21 @@ interface Movement {
             <strong>Disponible</strong>
           </div>
           <div class="summary-item">
-            <span>Gestión de órdenes</span>
+            <span>GestiÃ³n de Ã³rdenes</span>
             <strong>Disponible</strong>
           </div>
           <div class="summary-item">
-            <span>Gestión de clientes</span>
+            <span>GestiÃ³n de clientes</span>
             <strong>Disponible</strong>
           </div>
 
           @if (isAdmin()) {
             <div class="summary-item">
-              <span>Administración de usuarios</span>
+              <span>AdministraciÃ³n de usuarios</span>
               <strong>Disponible</strong>
             </div>
             <div class="summary-item">
-              <span>Informes y estadísticas</span>
+              <span>Informes y estadÃ­sticas</span>
               <strong>Disponible</strong>
             </div>
           }
@@ -122,14 +122,14 @@ interface Movement {
 
         <section class="dashboard-card">
           <div class="card-heading">
-            <h3>Accesos rápidos</h3>
+            <h3>Accesos rÃ¡pidos</h3>
           </div>
 
           <div class="quick-actions">
             <a routerLink="/products">+ Gestionar productos</a>
             <a routerLink="/inventory">+ Consultar inventario</a>
             <a routerLink="/customers">+ Consultar clientes</a>
-            <a routerLink="/orders">+ Consultar órdenes</a>
+            <a routerLink="/orders">+ Consultar Ã³rdenes</a>
 
             @if (isAdmin()) {
               <a routerLink="/reports">+ Ver informes</a>
@@ -140,10 +140,10 @@ interface Movement {
       </div>
 
       <div class="dashboard-footer">
-        <span>Información del comercio</span>
+        <span>InformaciÃ³n del comercio</span>
         <button type="button" class="refresh-button"
           (click)="loadDashboard()">
-          ↻ Actualizar información
+          â†» Actualizar informaciÃ³n
         </button>
       </div>
 
@@ -188,7 +188,7 @@ export class Dashboard implements OnInit {
 
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:8080/api';
+  private readonly apiUrl = '/api';
 
   readonly isAdmin = signal(this.authService.isAdmin());
 
@@ -221,7 +221,7 @@ export class Dashboard implements OnInit {
       next: data => this.totalOrders.set(data.length),
       error: error => {
         console.error('Orders error:', error);
-        this.errorMessage.set('Error consultando órdenes.');
+        this.errorMessage.set('Error consultando Ã³rdenes.');
       }
     });
 
