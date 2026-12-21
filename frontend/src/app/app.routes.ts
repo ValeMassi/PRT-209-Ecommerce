@@ -9,6 +9,7 @@ import { Orders } from './orders/orders';
 import { Users } from './users/users';
 import { Reports } from './reports/reports';
 import { authGuard } from './core/auth.guard';
+import { adminGuard } from './core/admin.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -19,8 +20,9 @@ export const routes: Routes = [
   { path: 'products', component: Products, canActivate: [authGuard] },
   { path: 'inventory', component: Inventory, canActivate: [authGuard] },
   { path: 'orders', component: Orders, canActivate: [authGuard] },
-  { path: 'users', component: Users, canActivate: [authGuard] },
-  { path: 'reports', component: Reports, canActivate: [authGuard] },
+
+  { path: 'users', component: Users, canActivate: [authGuard, adminGuard] },
+  { path: 'reports', component: Reports, canActivate: [authGuard, adminGuard] },
 
   { path: '**', redirectTo: 'login' }
 ];

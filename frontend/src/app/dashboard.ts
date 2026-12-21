@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { AuthService } from './core/auth.service';
 
 interface Product {
   id: number;
@@ -106,14 +107,17 @@ interface Movement {
             <span>Gestión de clientes</span>
             <strong>Disponible</strong>
           </div>
-          <div class="summary-item">
-            <span>Administración de usuarios</span>
-            <strong>Disponible</strong>
-          </div>
-          <div class="summary-item">
-            <span>Informes y estadísticas</span>
-            <strong>Disponible</strong>
-          </div>
+
+          @if (isAdmin()) {
+            <div class="summary-item">
+              <span>Administración de usuarios</span>
+              <strong>Disponible</strong>
+            </div>
+            <div class="summary-item">
+              <span>Informes y estadísticas</span>
+              <strong>Disponible</strong>
+            </div>
+          }
         </section>
 
         <section class="dashboard-card">
@@ -126,7 +130,10 @@ interface Movement {
             <a routerLink="/inventory">+ Consultar inventario</a>
             <a routerLink="/customers">+ Consultar clientes</a>
             <a routerLink="/orders">+ Consultar órdenes</a>
-            <a routerLink="/reports">+ Ver informes</a>
+
+            @if (isAdmin()) {
+              <a routerLink="/reports">+ Ver informes</a>
+            }
           </div>
         </section>
 
@@ -180,7 +187,10 @@ interface Movement {
 export class Dashboard implements OnInit {
 
   private readonly http = inject(HttpClient);
+  private readonly authService = inject(AuthService);
   private readonly apiUrl = 'http://localhost:8080/api';
+
+  readonly isAdmin = signal(this.authService.isAdmin());
 
   totalActiveProducts = signal(0);
   totalOrders = signal(0);

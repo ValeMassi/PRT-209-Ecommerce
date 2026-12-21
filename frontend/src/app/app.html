@@ -44,17 +44,19 @@
           Órdenes
         </a>
 
-        <p class="menu-title">ADMINISTRACIÓN</p>
+        @if (isAdmin()) {
+          <p class="menu-title">ADMINISTRACIÓN</p>
 
-        <a routerLink="/users" routerLinkActive="active">
-          <span class="menu-icon">♧</span>
-          Usuarios
-        </a>
+          <a routerLink="/users" routerLinkActive="active">
+            <span class="menu-icon">♧</span>
+            Usuarios
+          </a>
 
-        <a routerLink="/reports" routerLinkActive="active">
-          <span class="menu-icon">▥</span>
-          Reportes
-        </a>
+          <a routerLink="/reports" routerLinkActive="active">
+            <span class="menu-icon">▥</span>
+            Reportes
+          </a>
+        }
 
       </nav>
 
@@ -82,10 +84,10 @@
         </div>
 
         <div class="user-profile">
-          <div class="user-avatar">AD</div>
+          <div class="user-avatar">{{ userInitials() }}</div>
           <div>
-            <strong>Administrador</strong>
-            <small>ADMIN</small>
+            <strong>{{ userName() }}</strong>
+            <small>{{ userRole() }}</small>
           </div>
         </div>
       </header>

@@ -17,6 +17,13 @@ export interface LoginResponse {
   tokenType: string;
 }
 
+export interface CurrentUser {
+  userId: number;
+  name: string;
+  email: string;
+  role: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -31,6 +38,7 @@ export class AuthService {
       .pipe(
         tap(response => {
           sessionStorage.setItem('access_token', response.token);
+
           sessionStorage.setItem('current_user', JSON.stringify({
             userId: response.userId,
             name: response.name,
@@ -48,5 +56,27 @@ export class AuthService {
 
   isAuthenticated(): boolean {
     return !!sessionStorage.getItem('access_token');
+  }
+
+  getCurrentUser(): CurrentUser | null {
+    const user = sessionStorage.getItem('current_user');
+
+    if (!user) {
+      return null;
+    }
+
+    try {
+      return JSON.parse(user) as CurrentUser;
+    } catch {
+      return null;
+    }
+  }
+
+  getRole(): string {
+    return this.getCurrentUser()?.role?.toUpperCase() ?? '';
+  }
+
+  isAdmin(): boolean {
+    return this.getRole() === 'ADMIN';
   }
 }

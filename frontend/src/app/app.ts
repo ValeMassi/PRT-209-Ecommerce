@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import {
   NavigationEnd,
   Router,
@@ -27,8 +27,33 @@ export class App {
 
   protected readonly title = signal('ecommerce-frontend');
   protected readonly isLoginPage = signal(true);
+  protected readonly currentUser = signal(this.authService.getCurrentUser());
+
+  protected readonly isAdmin = computed(
+    () => this.currentUser()?.role?.toUpperCase() === 'ADMIN'
+  );
+
+  protected readonly userName = computed(
+    () => this.currentUser()?.name ?? 'Usuario'
+  );
+
+  protected readonly userRole = computed(
+    () => this.currentUser()?.role?.toUpperCase() ?? ''
+  );
+
+  protected readonly userInitials = computed(() => {
+    const name = this.userName();
+
+    return name
+      .split(' ')
+      .filter(part => part.length > 0)
+      .slice(0, 2)
+      .map(part => part.charAt(0).toUpperCase())
+      .join('');
+  });
 
   constructor() {
+    this.updateUserInformation();
     this.isLoginPage.set(this.router.url === '/login');
 
     this.router.events
@@ -39,11 +64,17 @@ export class App {
       )
       .subscribe(event => {
         this.isLoginPage.set(event.urlAfterRedirects === '/login');
+        this.updateUserInformation();
       });
+  }
+
+  private updateUserInformation(): void {
+    this.currentUser.set(this.authService.getCurrentUser());
   }
 
   logout(): void {
     this.authService.logout();
+    this.currentUser.set(null);
     this.router.navigate(['/login']);
   }
 }
