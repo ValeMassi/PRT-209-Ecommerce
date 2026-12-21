@@ -1,4 +1,4 @@
-﻿name: Ecommerce CI
+name: Ecommerce CI
 
 on:
   push:
@@ -25,8 +25,7 @@ jobs:
       - name: Run unit tests
         working-directory: backend/ecommerce-api
         run: |
-          chmod +x ./mvnw
-          ./mvnw -B -Dtest=CustomerServiceTest,InventoryServiceTest,OrderServiceTest,ProductServiceTest test
+          mvn -B -Dtest=CustomerServiceTest,InventoryServiceTest,OrderServiceTest,ProductServiceTest test
 
   frontend:
     name: Frontend - Angular
