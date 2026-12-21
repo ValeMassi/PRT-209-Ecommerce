@@ -1,91 +1,100 @@
 
-<div class="app-container">
+@if (isLoginPage()) {
+  <router-outlet></router-outlet>
+} @else {
+  <div class="app-container">
 
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">P</div>
-      <div class="brand-info">
-        <h2>PRT209</h2>
-        <span>Commerce</span>
-      </div>
-    </div>
-
-    <nav class="menu">
-
-      <p class="menu-title">GENERAL</p>
-
-      <a routerLink="/" routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: true }">
-        <span class="menu-icon">⌂</span>
-        Dashboard
-      </a>
-
-      <p class="menu-title">GESTIÓN</p>
-
-      <a routerLink="/products" routerLinkActive="active">
-        <span class="menu-icon">▣</span>
-        Productos
-      </a>
-
-      <a routerLink="/inventory" routerLinkActive="active">
-        <span class="menu-icon">▤</span>
-        Inventario
-      </a>
-
-      <a routerLink="/customers" routerLinkActive="active">
-        <span class="menu-icon">♙</span>
-        Clientes
-      </a>
-
-      <a routerLink="/orders" routerLinkActive="active">
-        <span class="menu-icon">▧</span>
-        Órdenes
-      </a>
-
-      <p class="menu-title">ADMINISTRACIÓN</p>
-
-      <a routerLink="/users" routerLinkActive="active">
-        <span class="menu-icon">♧</span>
-        Usuarios
-      </a>
-
-      <a routerLink="/reports" routerLinkActive="active">
-        <span class="menu-icon">▥</span>
-        Reportes
-      </a>
-
-    </nav>
-
-    <div class="sidebar-footer">
-      <span class="status-indicator"></span>
-      Sistema operativo
-      <small>PRT-209 Ecommerce</small>
-    </div>
-  </aside>
-
-  <!-- Main content -->
-  <main class="main-content">
-
-    <header class="topbar">
-      <div>
-        <span class="breadcrumb">PRT209 Commerce</span>
-        <h2>Panel de administración</h2>
-      </div>
-
-      <div class="user-profile">
-        <div class="user-avatar">AD</div>
-        <div>
-          <strong>Administrador</strong>
-          <small>ADMIN</small>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">P</div>
+        <div class="brand-info">
+          <h2>PRT209</h2>
+          <span>Commerce</span>
         </div>
       </div>
-    </header>
 
-    <section class="page-content">
-      <router-outlet></router-outlet>
-    </section>
+      <nav class="menu">
 
-  </main>
+        <p class="menu-title">GENERAL</p>
 
-</div>
+        <a routerLink="/dashboard" routerLinkActive="active">
+          <span class="menu-icon">⌂</span>
+          Dashboard
+        </a>
+
+        <p class="menu-title">GESTIÓN</p>
+
+        <a routerLink="/products" routerLinkActive="active">
+          <span class="menu-icon">▣</span>
+          Productos
+        </a>
+
+        <a routerLink="/inventory" routerLinkActive="active">
+          <span class="menu-icon">▤</span>
+          Inventario
+        </a>
+
+        <a routerLink="/customers" routerLinkActive="active">
+          <span class="menu-icon">♙</span>
+          Clientes
+        </a>
+
+        <a routerLink="/orders" routerLinkActive="active">
+          <span class="menu-icon">▧</span>
+          Órdenes
+        </a>
+
+        <p class="menu-title">ADMINISTRACIÓN</p>
+
+        <a routerLink="/users" routerLinkActive="active">
+          <span class="menu-icon">♧</span>
+          Usuarios
+        </a>
+
+        <a routerLink="/reports" routerLinkActive="active">
+          <span class="menu-icon">▥</span>
+          Reportes
+        </a>
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-indicator"></span>
+        Sistema operativo
+        <small>PRT-209 Ecommerce</small>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="logout()">
+          <span>↪</span>
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <span class="breadcrumb">PRT209 Commerce</span>
+          <h2>Panel de administración</h2>
+        </div>
+
+        <div class="user-profile">
+          <div class="user-avatar">AD</div>
+          <div>
+            <strong>Administrador</strong>
+            <small>ADMIN</small>
+          </div>
+        </div>
+      </header>
+
+      <section class="page-content">
+        <router-outlet></router-outlet>
+      </section>
+
+    </main>
+
+  </div>
+}

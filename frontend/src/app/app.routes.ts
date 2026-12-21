@@ -8,14 +8,19 @@ import { Inventory } from './inventory/inventory';
 import { Orders } from './orders/orders';
 import { Users } from './users/users';
 import { Reports } from './reports/reports';
+import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
-  { path: '', component: Dashboard },
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login },
-  { path: 'customers', component: Customers },
-  { path: 'products', component: Products },
-  { path: 'inventory', component: Inventory },
-  { path: 'orders', component: Orders },
-  { path: 'users', component: Users },
-  { path: 'reports', component: Reports },
+
+  { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
+  { path: 'customers', component: Customers, canActivate: [authGuard] },
+  { path: 'products', component: Products, canActivate: [authGuard] },
+  { path: 'inventory', component: Inventory, canActivate: [authGuard] },
+  { path: 'orders', component: Orders, canActivate: [authGuard] },
+  { path: 'users', component: Users, canActivate: [authGuard] },
+  { path: 'reports', component: Reports, canActivate: [authGuard] },
+
+  { path: '**', redirectTo: 'login' }
 ];
